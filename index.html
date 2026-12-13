@@ -75,12 +75,22 @@
     }
   </style>
   <script type="module" src="./app.js"></script>
-<link rel="stylesheet" href="./informe.css"><link rel="stylesheet" href="./taller.css"></head>
+<link rel="stylesheet" href="./informe.css"><link rel="stylesheet" href="./taller.css"><style>
+    header .wrap {display:flex;align-items:center;justify-content:space-between;gap:.85rem 1.5rem;flex-wrap:wrap}
+    .jjb {display:block;width:clamp(148px,16vw,190px);max-width:100%;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px #ffebba80,0 3px 9px #0003}
+    .jjb img {display:block;width:100%;height:auto}
+    .jjb:hover {filter:brightness(1.18)}
+    .jjb:focus-visible {outline:3px solid #ffc669;outline-offset:4px}
+    #report .jjb {width:148px;margin-top:.7rem}
+    @media print {#report .jjb {width:36mm;box-shadow:none}}
+  </style>
+</head>
 <body>
   <header>
     <div class="wrap">
-      <h1>El taller del Pare Noel</h1>
-      <p>Escape room d’impressió 3D · Tecnologia i Digitalització · 3r d’ESO</p>
+      <div><h1>El taller del Pare Noel</h1>
+      <p>Escape room d’impressió 3D · Tecnologia i Digitalització · 3r d’ESO</p></div>
+      <a class="jjb" href="https://jjbavatares.com/" target="_blank" rel="noopener noreferrer" aria-label="JJB Avatares con IA (s’obre en una pestanya nova)"><img src="./logo-jjb.png" alt="JJB Avatares con IA" width="480" height="86"></a>
     </div>
   </header>
   <main class="wrap">
@@ -213,7 +223,7 @@
 <div class="toolbar"><button id="back">Torna al taller</button><button id="pdf" hidden>Desa en PDF</button></div>
 <label>Nom i cognoms <input id="student" maxlength="90" autocomplete="off"></label>
 </dialog><article id="report" aria-label="Informe de l’escape room">
-    <div class="cover"><img src="taller.png" alt="Taller dels elfs del Pare Noel"><div>EL TALLER DEL PARE NOEL · 3r ESO<h1>Quadern d’impressió 3D</h1><b id="byline"></b></div></div>
+    <div class="cover"><img src="taller.png" alt="Taller dels elfs del Pare Noel"><div>EL TALLER DEL PARE NOEL · 3r ESO<h1>Quadern d’impressió 3D</h1><b id="byline"></b><a class="jjb" href="https://jjbavatares.com/" target="_blank" rel="noopener noreferrer" aria-label="JJB Avatares con IA (s’obre en una pestanya nova)"><img src="./logo-jjb.png" alt="JJB Avatares con IA" width="480" height="86"></a></div></div>
 <div id="stats"></div><div id="report-entries"></div>
   </article>
 </body>
