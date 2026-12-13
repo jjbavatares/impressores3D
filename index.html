@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>El taller del Pare Noel</title>
+  <style>
+    :root {
+      font-family: system-ui, sans-serif;
+      color: #172338;
+      background: #edf2f8;
+      line-height: 1.55;
+      --navy: #101f36;
+      --muted: #435773;
+      --line: #c9d5e4;
+      --accent: #1452aa;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    .wrap { width: min(100% - 2rem, 55rem); margin-inline: auto; }
+    header { background: var(--navy); color: #fff; padding: 2rem 0 1.6rem; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(1.75rem, 4vw, 2.55rem); line-height: 1.13; }
+    h2 { font-size: 1.45rem; line-height: 1.2; margin-bottom: .7rem; }
+    header p { color: #b6e9ff; margin-top: .55rem; }
+    main { padding-block: 1.25rem 3rem; }
+    ol { display: flex; padding: 0; margin: 0 0 1rem; list-style: none; flex-wrap: wrap; gap: .45rem .8rem; }
+    ol li { color: var(--muted); font-weight: 650; padding: .3rem .6rem; border-radius: .4rem; }
+    ol [aria-current="step"] { background: #d7e8ff; color: #113d76; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: .9rem; padding: clamp(1rem, 3vw, 1.8rem); margin-block: 0 1rem; }
+    .intro, small { color: var(--muted); }
+    label { display: block; font-weight: 650; }
+    textarea { display: block; margin-top: .35rem; padding: .7rem; width: 100%; min-height: 5rem; resize: vertical; font: inherit; color: inherit; background: #fff; border: 1px solid #879bb7; border-radius: .45rem; }
+    textarea[readonly] { background: #f3f6fa; }
+    .field { margin-top: 1.1rem; }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem; margin-top: 1rem; }
+    button { font: inherit; font-weight: 700; border: 0; border-radius: .45rem; padding: .6rem 1rem; cursor: pointer; background: var(--accent); color: white; }
+    button:disabled { opacity: .6; cursor: default; }
+    button.secondary { background: #e8eff9; color: #14365e; }
+    :focus-visible { outline: 3px solid #9a4000; outline-offset: 3px; }
+    .feedback:not(:empty) { margin-top: .9rem; border-left: 4px solid #986300; background: #fff5d8; padding: .65rem .85rem; border-radius: .35rem; }
+    .feedback[data-tone="error"]:not(:empty) { background: #ffede9; border-color: #b33339; }
+    .feedback[data-tone="ok"]:not(:empty) { background: #e6f7ef; border-color: #21674c; }
+    fieldset { border: 0; margin: 1rem 0 0; padding: 0; min-width: 0; }
+    legend { font-weight: 700; margin-bottom: .4rem; }
+    .option { display: flex; align-items: baseline; gap: .55rem; font-weight: 450; padding: .45rem .65rem; margin-block: .35rem; border: 1px solid var(--line); border-radius: .45rem; cursor: pointer; }
+    .option:hover { background: #eff5ff; }
+    .option input { flex: 0 0 auto; accent-color: var(--accent); }
+    .scenario { background: #eaf3ff; border-radius: .5rem; padding: .7rem .85rem; }
+    .progress { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: .85rem; }
+    progress { flex: 1 1 8rem; height: 1rem; accent-color: var(--accent); }
+    .notice { margin-bottom: 1rem; padding: .6rem .8rem; background: #eaf3ff; border-radius: .45rem; }
+    .copy + .copy { margin-top: .75rem; }
+    .field legend { max-width: 100%; }
+    .achievement { color: #155d45; font-weight: 700; }
+    a { color: #1452aa; }
+    #report { display: none; }
+    @media print {
+      body { background: white; color: black; }
+      body > :not(#report) { display: none !important; }
+      body[data-report="true"] #report { display: block; }
+      #report section { break-inside: avoid; margin-block: 1.1rem; }
+      #report h2 { font-size: 15pt; }
+      #report dd { margin: 0 0 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+      #report dt { font-weight: 700; }
+    }
+  </style>
+  <script type="module" src="./app.js"></script>
+<link rel="stylesheet" href="./informe.css"><link rel="stylesheet" href="./taller.css"></head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>El taller del Pare Noel</h1>
+      <p>Escape room d’impressió 3D · Tecnologia i Digitalització · 3r d’ESO</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="startup-message" class="feedback" data-tone="error">Si aquest avís continua visible, recarrega la pàgina. El joc encara no s’ha pogut iniciar.</p>
+    <section class="panel" id="intro" aria-labelledby="intro-heading" hidden>
+      <div class="opening">
+        <div class="story">
+          <div class="stamp">POL NORD &nbsp; / &nbsp; ESCAPE ROOM</div>
+          <h2 id="intro-heading">Una impressora per salvar el Nadal</h2>
+          <p>El Nadal passat, les màquines del taller van fer tants regals que, després de segles de servei, es van espatllar. El Pare Noel t’ha triat per formar part de l’equip d’elfs que construirà la primera impressora 3D del taller.</p>
+          <p><strong>Què aprendràs?</strong> En aquest escape room descobriràs els principis de la impressió 3D, com treballen juntes les peces de la impressora i com es crea un objecte capa a capa.</p>
+        </div>
+        <img src="taller.png" alt="Els elfs preparen una impressora 3D per fabricar una locomotora de joguina al taller del Pare Noel.">
+      </div>
+      <div class="warning">
+        <strong>Treballa sempre amb el mateix portàtil!</strong>
+        <p>El progrés es desa en aquest navegador i perfil. Si canvies de portàtil, navegador o perfil, hauràs de tornar a començar. Evita la navegació privada i no esborris les dades del lloc.</p>
+      </div>
+      <div class="guide">
+        <h3>Com funciona la missió?</h3>
+        <ol>
+          <li><b>Investiga</b><p>Treballa individualment. Tothom farà les 17 fitxes en un ordre diferent. Si et cal informació d’una peça que encara no has estudiat, busca-la també.</p></li>
+          <li><b>Explica i revisa</b><p>Respon les dues preguntes amb les teves paraules i valida la fitxa. Llegeix els comentaris i completa o corregeix el text. Si apareixen preguntes de comprovació, les pots respondre per avançar.</p></li>
+          <li><b>Supera el repte</b><p>Aplica el que has après a un problema del taller. Si t’equivoques, revisa la resposta i torna-ho a provar. Cada encert activa una part del plànol de la impressora.</p></li>
+        </ol>
+        <div class="brief"><div><h3>El teu informe</h3>
+        <p>Obre «Consulta l’informe» en qualsevol moment i escriu-hi el nom i els cognoms. Hi trobaràs les respostes, els intents i el temps de cada fitxa i repte. El rellotge s’atura mentre consultes l’informe o canvies de pestanya.</p>
+        <p>Quan acabis, tria «Imprimeix o desa en PDF» i desa l’informe en PDF. Et servirà per elaborar el producte de la segona part.</p></div>
+        <div class="launch"><p id="resume"></p><button id="start" type="button">Comença la missió</button></div></div>
+      </div>
+    </section>
+    <div id="game" hidden>
+      <div class="progress"><button id="open-report">Consulta l’informe</button>
+        <strong id="progress-label"></strong>
+        <progress id="progress" max="17" value="0" aria-labelledby="progress-label"></progress>
+      </div>
+      <aside id="assembly">
+<div class="plate">PLÀNOL DE MUNTATGE</div>
+<svg viewBox="0 0 360 360" role="img" aria-labelledby="plan-title" id="plan" stroke="#101c28" stroke-width="2" stroke-linejoin="round" fill="url(#steel)">
+<title id="plan-title">Impressora 3D del taller</title>
+<defs>
+<linearGradient id="steel" x2="0.2" y2="1"><stop stop-color="#f8ede0"/><stop offset=".45" stop-color="#99adbb"/><stop offset="1" stop-color="#456073"/></linearGradient>
+<linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#fff5ad"/><stop offset=".54" stop-color="#ffac39"/><stop offset="1" stop-color="#bc5226"/></linearGradient>
+<linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff7554"/><stop offset=".5" stop-color="#e4392f"/><stop offset="1" stop-color="#912331"/></linearGradient>
+<pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#96d7d9" stroke-width=".6" opacity=".24"/></pattern>
+</defs>
+<rect width="360" height="360" fill="url(#grid)" stroke="none"/>
+<ellipse cx="187" cy="331" rx="157" ry="15" fill="#081725" stroke="none"/>
+<g data-part="eixos">
+<path d="M56 293V83H302V293M56 147H302" fill="none" stroke="#091625" stroke-width="19"/>
+<path d="M56 293V83H302V293M56 147H302" fill="none" stroke="url(#steel)" stroke-width="13"/>
+<path d="M56 273V85H302V272M69 139H290M69 154H290M75 98V262M283 98V262" stroke="#fbe8ca" stroke-width="3" fill="none"/>
+<path d="M117 282L145 232M226 282L213 232" stroke="#a1b5b9" stroke-width="9"/>
+<path d="M43 74H76V94H43ZM284 74H315V94H284Z" fill="url(#red)"/>
+</g>
+<g data-part="carrega">
+<rect x="234" y="36" width="19" height="47"/>
+<rect x="212" y="12" width="54" height="53" rx="10" fill="url(#red)"/>
+<ellipse cx="260" cy="39" rx="18" ry="30" fill="#344350"/>
+<ellipse cx="260" cy="39" rx="8" ry="12" fill="url(#gold)"/>
+<path d="M229 14V63M222 14V63M236 14V63" stroke="#ff9668"/>
+<path d="M222 24Q178 13 178 59V134" fill="none" stroke="#fb5134" stroke-width="5"/>
+</g>
+<g data-part="presencia"><rect x="156" y="40" width="43" height="26" rx="6"/><rect x="161" y="45" width="32" height="16" rx="3" fill="#243145"/><circle cx="185" cy="53" r="5" fill="#86ff91"/></g>
+<g data-part="tall"><rect x="159" y="88" width="38" height="26" rx="4" fill="url(#gold)"/><path d="M163 94H187L163 107Z"/><path d="M192 100L212 86" stroke="#fa6044" stroke-width="7"/></g>
+<g data-part="motor"><rect x="33" y="124" width="47" height="47" rx="6"/><rect x="39" y="130" width="35" height="35" rx="5" fill="#293642"/><circle cx="56" cy="147" r="12"/><circle cx="56" cy="147" r="6" fill="url(#gold)"/></g>
+<g data-part="extrusor"><rect x="149" y="121" width="59" height="46" rx="6" fill="url(#red)"/><path d="M178 121V167" stroke="#ffc36d" stroke-width="4"/><circle cx="165" cy="144" r="12" fill="url(#gold)"/><circle cx="191" cy="144" r="12" fill="url(#gold)"/><circle cx="165" cy="144" r="4"/><circle cx="191" cy="144" r="4"/></g>
+<g data-part="hotend"><path d="M165 166H192V191H165Z"/><path d="M160 171H197M160 178H197M160 185H197" stroke="#e0e9f1" stroke-width="4"/><path d="M161 190H195V204H184L178 214L172 204H161Z" fill="url(#gold)"/></g>
+<g data-part="temperatura"><path d="M193 197Q236 218 247 180V157" stroke="#ff7952" stroke-width="4" fill="none"/><circle cx="196" cy="197" r="7" fill="#ff543a"/><circle cx="196" cy="197" r="3" fill="#fff1ce" stroke="none"/></g>
+<g data-part="refrigeracio"><rect x="213" y="128" width="47" height="49" rx="6"/><circle cx="236" cy="152" r="20" fill="#153450"/><path d="M236 152Q210 147 232 135ZM236 152Q241 125 253 148ZM236 152Q262 158 240 169ZM236 152Q230 178 219 156Z" fill="#60cef6" stroke="none"/><circle cx="236" cy="152" r="5"/></g>
+<g data-part="calibratge"><rect x="123" y="152" width="19" height="38" rx="5" fill="#fff4dd"/><path d="M133 190V208" stroke="#f5d992" stroke-width="4"/><path d="M133 209V253" stroke-dasharray="4 4" stroke="#ff735b"/><circle cx="133" cy="180" r="5" fill="#ff4734"/></g>
+<g data-part="plataforma"><path d="M92 235H261L281 264H73Z" fill="url(#steel)"/><path d="M73 264H281V273H73Z" fill="url(#gold)"/><path d="M92 273H114V286H92ZM239 273H261V286H239Z" fill="url(#red)"/></g>
+<g data-part="resolucio" fill="url(#red)"><path d="M178 216L162 232H169L155 244H164L151 254H205L192 244H201L187 232H194Z"/><path d="M170 226H186M165 232H191M165 238H191M157 244H199M159 250H197" stroke="#ffb174"/></g>
+<g data-part="residus"><path d="M283 230Q278 211 303 224T322 213T330 239" fill="none" stroke="#ee5e41" stroke-width="5"/><path d="M272 229H344L336 280H280Z" fill="#258d78"/><path d="M270 227H346V237H270Z" fill="#59c6a9"/><path d="M293 246V271M307 246V271M321 246V271" stroke="#146456" stroke-width="4"/></g>
+<g data-part="alimentacio"><rect x="32" y="283" width="92" height="47" rx="5"/><path d="M44 296H85M44 304H85M44 312H85" stroke-width="4"/><path d="M104 290L92 309H100L96 323L113 301H104Z" fill="#ffe17a"/></g>
+<g data-part="control"><rect x="125" y="283" width="92" height="47" rx="4" fill="#187761"/><path d="M133 292H205M133 320H205M136 305H211" stroke="#ffd574" stroke-dasharray="4 3" stroke-width="4"/><rect x="153" y="291" width="32" height="30" rx="3" fill="#203346"/><rect x="161" y="298" width="16" height="16"/></g>
+<g data-part="interficie"><rect x="218" y="283" width="96" height="47" rx="6"/><rect x="225" y="289" width="82" height="34" rx="3" fill="#18455d"/><path d="M232 298H255M232 305H249M232 312H257" stroke="#6de5ff" stroke-width="4"/></g>
+<g data-part="diagnostic"><circle cx="285" cy="306" r="14" fill="#1eab7b"/><path d="M277 306L283 312L294 299" stroke="#fff" stroke-width="4" fill="none"/></g>
+</svg>
+<div id="caption"></div>
+</aside>
+<div id="work"><p id="notice" class="notice">Si el repte menciona un element que encara no has treballat, busca’n el funcionament igualment. Més endavant en completaràs la fitxa.</p>
+      <section class="panel" id="sheet-panel" aria-labelledby="sheet-heading" hidden>
+        <div class="piecehead"><div class="picture" id="part-art" role="img"></div><div><h2 id="sheet-heading" tabindex="-1"></h2>
+        <p class="intro">Investiga i respon amb les teves paraules.</p></div></div>
+        <form id="sheet" novalidate>
+          <div class="field">
+            <label id="prompt-one" for="answer-one"></label>
+            <textarea id="answer-one" rows="2" maxlength="1600"></textarea>
+          </div>
+          <div class="field">
+            <label id="prompt-two" for="answer-two"></label>
+            <textarea id="answer-two" rows="2" maxlength="1600"></textarea>
+          </div>
+          <div class="actions"><button id="validate" type="submit">Valida la fitxa</button></div>
+          <p id="sheet-feedback" class="feedback" role="status" tabindex="-1"></p>
+        </form>
+      </section>
+      <section class="panel" id="check-panel" aria-labelledby="check-heading" hidden>
+        <h2 id="check-heading" tabindex="-1">Comprova la teva explicació</h2>
+        <p class="intro">Respon aquestes preguntes o torna a la fitxa per completar el text.</p>
+        <form id="check" novalidate>
+          <div id="check-questions"></div>
+          <div class="actions"><button type="submit">Comprova les respostes</button></div>
+          <p id="check-feedback" class="feedback" role="status"></p>
+        </form>
+      </section>
+      <section class="panel" id="challenge-panel" aria-labelledby="challenge-heading" hidden>
+        <h2 id="challenge-heading" tabindex="-1">Repte del taller</h2>
+        <form id="challenge" novalidate>
+          <div id="challenge-question"></div>
+          <div class="actions"><button type="submit" id="solve">Resol el repte</button></div>
+          <p id="challenge-feedback" class="feedback" role="status"></p>
+        </form>
+        <div class="actions" id="next-actions" hidden><button type="button" id="next">Fitxa següent</button></div>
+      </section>
+      <section class="panel" id="result-panel" aria-labelledby="result-heading" hidden>
+        <div class="picture train" role="img" aria-label="Primera impressió, una locomotora vermella"></div><h2 id="result-heading" tabindex="-1">Primera impressió de prova completada</h2>
+        <p class="copy">Enhorabona! Has activat les 17 funcions del taller i la impressora ja pot començar a fabricar prototips de regal.</p>
+        <p class="copy">Desa l’informe amb les teves respostes. Et servirà per elaborar el producte de la segona part.</p>
+        <div class="actions">
+          <button type="button" id="print">Imprimeix o desa en PDF</button>
+          <button class="secondary" type="button" id="restart">Comença de nou</button>
+        </div>
+      </section>
+      <small id="save-status" role="status">El progrés es desa en aquest navegador.</small></div>
+    </div>
+  </main>
+  <dialog id="viewer" aria-label="Informe del taller">
+<div class="toolbar"><button id="back">Torna al taller</button><button id="pdf" hidden>Desa en PDF</button></div>
+<label>Nom i cognoms <input id="student" maxlength="90" autocomplete="off"></label>
+</dialog><article id="report" aria-label="Informe de l’escape room">
+    <div class="cover"><img src="taller.png" alt="Taller dels elfs del Pare Noel"><div>EL TALLER DEL PARE NOEL · 3r ESO<h1>Quadern d’impressió 3D</h1><b id="byline"></b></div></div>
+<div id="stats"></div><div id="report-entries"></div>
+  </article>
+</body>
+</html>
