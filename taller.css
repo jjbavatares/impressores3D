@@ -58,7 +58,7 @@ body[data-play=false] main{padding-top:clamp(80px,26vh,320px)}
 @media screen and (max-width:820px) {
   #game:has(#next-actions:not([hidden])) #work{display:contents}
   #game:has(#next-actions:not([hidden])) #assembly{grid-row:5}
-  #game:has(#next-actions:not([hidden])) #save-status{grid-row:6}
+  #game:has(#next-actions:not([hidden])):has(#notice[hidden]) #assembly{grid-row:4}
 }
 @media screen and (min-width:821px) and (max-height:610px){
   #plan{max-height:65vh}
@@ -94,4 +94,16 @@ body[data-play=false] main{padding-top:.65rem}
 .story{padding:0 1.2rem 1.25rem}
 #start{width:100%}
 }
+}
+
+@media screen {
+  #challenge-panel{background:linear-gradient(130deg,#133962,#091e3c);color:#fff;border-color:#629ac7}
+  #challenge-heading{color:#ffdc91}
+  #challenge-panel .scenario{background:#234e78;color:#fff;line-height:1.55}
+  #challenge-panel .option{background:#132f52;border-color:#6a96bf;color:#fff}
+  #challenge-panel .option:hover,#challenge-panel .option:focus-within{background:#28547b;border-color:#a9dcff}
+  #challenge-panel .option:has(:checked){background:#235484;border-color:#ffda8b;box-shadow:inset 3px 0 #ffda8b}
+  #challenge-panel input{accent-color:#ffc857}
+  #challenge-panel .feedback{color:#14283a}
+  #challenge-panel button{background:#ffcf74;color:#16263b;box-shadow:0 3px 0 #bb7227}
 }

@@ -74,8 +74,8 @@
       #report dt { font-weight: 700; }
     }
   </style>
-  <script type="module" src="./app.js?v=perfils1"></script>
-<link rel="stylesheet" href="./informe.css"><link rel="stylesheet" href="./taller.css"><style>
+  <script type="module" src="./app.js?v=sons1"></script>
+<link rel="stylesheet" href="./informe.css"><link rel="stylesheet" href="./taller.css?v=repte1"><style>
     header .wrap {display:flex;align-items:center;justify-content:space-between;gap:.85rem 1.5rem;flex-wrap:wrap}
     .jjb {display:block;width:clamp(148px,16vw,190px);max-width:100%;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px #ffebba80,0 3px 9px #0003}
     .jjb img {display:block;width:100%;height:auto}
@@ -262,15 +262,14 @@
       <section class="panel" id="sheet-panel" aria-labelledby="sheet-heading" hidden>
         <div class="piecehead"><div class="picture" id="part-art" role="img"></div><div><h2 id="sheet-heading" tabindex="-1"></h2>
         </div></div>
-        <p class="llengua" id="llengua-fitxa"><b>Respon en català.</b> Investiga i explica el que has après amb les teves paraules.</p>
         <form id="sheet" autocomplete="off" novalidate>
           <div class="field">
             <label id="prompt-one" for="answer-one"></label>
-            <textarea lang="ca" aria-describedby="llengua-fitxa" id="answer-one" rows="2" maxlength="1600"></textarea>
+            <textarea lang="ca" id="answer-one" rows="2" maxlength="1600"></textarea>
           </div>
           <div class="field">
             <label id="prompt-two" for="answer-two"></label>
-            <textarea lang="ca" aria-describedby="llengua-fitxa" id="answer-two" rows="2" maxlength="1600"></textarea>
+            <textarea lang="ca" id="answer-two" rows="2" maxlength="1600"></textarea>
           </div>
           <div class="actions"><button id="validate" type="submit">Valida la fitxa</button></div>
           <p id="sheet-feedback" class="feedback" role="status" tabindex="-1"></p>

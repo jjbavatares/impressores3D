@@ -428,7 +428,7 @@ function render() {
   machine(card,completed); el("progress").value = completed;
   el("progress-label").textContent = `${completed} de ${cards.length} funcions activades`;
   el("sheet-panel").hidden = !card;
-  el("notice").hidden = !card;
+  el("notice").hidden = !card || progress.index >= 4;
   el("result-panel").hidden = Boolean(card);
   if (!card) {
     el("check-panel").hidden = true;
@@ -547,6 +547,40 @@ sheet.addEventListener("input", () => {
   if (hadFeedback) render();
 });
 
+// Create audio only in response to a submission. Silent browsers can still play.
+let feedbackAudio, lastTone;
+function soundResult(correct) {
+  try {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return;
+    if (!feedbackAudio || feedbackAudio.state === "closed") feedbackAudio = new Context();
+    const ctx = feedbackAudio;
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
+    if (lastTone) lastTone.disconnect();
+    const bus = ctx.createGain();
+    bus.connect(ctx.destination);
+    lastTone = bus;
+    const start = ctx.currentTime + 0.015;
+    const melody = correct ? [523.25, 659.25, 783.99, 1046.5] : [329.63, 220, 164.81];
+    melody.forEach((hz, i) => {
+      const t = start + i * (correct ? 0.105 : 0.145);
+      const duration = i === melody.length - 1 ? 0.36 : 0.16;
+      const osc = ctx.createOscillator(), envelope = ctx.createGain();
+      osc.type = correct ? "sine" : "triangle";
+      osc.frequency.setValueAtTime(hz, t);
+      if (!correct) osc.frequency.exponentialRampToValueAtTime(hz * 0.86, t + duration);
+      const gain = envelope.gain;
+      gain.setValueAtTime(0, t);
+      gain.linearRampToValueAtTime(correct ? 0.58 : 0.48, t + 0.008);
+      gain.exponentialRampToValueAtTime(0.001, t + duration);
+      osc.connect(envelope);
+      envelope.connect(bus);
+      osc.start(t);
+      osc.stop(t + duration + 0.01);
+    });
+  } catch { /* The visual feedback remains available if audio is blocked. */ }
+}
+
 sheet.addEventListener("submit", event => {
   event.preventDefault();
   const card = currentCard();
@@ -554,6 +588,7 @@ sheet.addEventListener("submit", event => {
   if (entry.solved) return;
   clock(); stats(card.id).reviews++; entry.answers = textFields.map(field => field.value);
   entry.review = evaluate(card, entry.answers);
+  soundResult(approved.has(entry.review));
   save();
   render();
   el(approved.has(entry.review) ? "challenge-heading" : "sheet-feedback").focus();
@@ -568,6 +603,7 @@ check.addEventListener("submit", event => {
   event.preventDefault();
   const entry = entryFor(currentCard().id);
   if (entry.review !== "unrecognized") return;
+  soundResult(entry.check.every(answer => answer === 0));
   if (entry.check.includes(null)) {
     showFeedback("check-feedback", "Selecciona una resposta a cada pregunta.", "error");
   } else if (entry.check.every(answer => answer === 0)) {
@@ -591,6 +627,7 @@ challenge.addEventListener("submit", event => {
   const entry = entryFor(card.id);
   if (!approved.has(entry.review) || entry.solved) return;
   clock(); if (entry.choice !== null) { stats(card.id).tries++; save(); }
+  soundResult(entry.choice === 0);
   if (entry.choice !== 0) {
     const message = entry.choice === null ? "Selecciona una resposta." : "Aquesta acció no resol el repte. Revisa què fa l’element en aquest cas i torna-ho a provar.";
     showFeedback("challenge-feedback", message, "error");
