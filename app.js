@@ -23,11 +23,39 @@ function blankEntry(answers = ["", ""]) {
   return { answers, review: "", check: [null, null], choice: null, solved: false };
 }
 
+// Option 0 is the correct answer. Shuffle its display position separately
+// for each check and the challenge, keeping each column balanced.
+function arrangeOptions(game, start) {
+  const count = game.order.length - start;
+  for (let question = 0; question < 3; question++) {
+    const slots = [0, 1, 2];
+    const remaining = shuffle(slots.map(i => Math.floor((count + i) / 3)));
+    let last = start ? game.options[game.order[start - 1]][question].indexOf(0) : -1;
+    if (last >= 0 && remaining[last] * 2 > count) {
+      const other = shuffle(slots).find(s => s !== last);
+      [remaining[last], remaining[other]] = [remaining[other], remaining[last]];
+    }
+    for (let i = start; i < game.order.length; i++) {
+      const left = game.order.length - i;
+      // A slot needed for more than half of the remaining cards must go next.
+      const required = remaining.findIndex(n => n * 2 > left);
+      const position = required >= 0 ? required :
+        shuffle(slots).find(s => s !== last && remaining[s] > 0);
+      remaining[position]--;
+      last = position;
+      const options = shuffle([1, 2]);
+      options.splice(position, 0, 0);
+      (game.options[game.order[i]] ??= [])[question] = options;
+    }
+  }
+  game.positionVersion = 1;
+}
+
 function freshProgress(entries = {}) {
   const order = shuffle(cards.map(card => card.id));
-  const options = Object.fromEntries(order.map(id =>
-    [id, Array.from({ length: 3 }, () => shuffle([0, 1, 2]))]));
-  return { order, options, entries, index: 0, started: false };
+  const game = { order, options: {}, entries, index: 0, started: false };
+  arrangeOptions(game, 0);
+  return game;
 }
 
 function load() {
@@ -107,6 +135,9 @@ function save(){
 function begin(data){
   profile=data;
   progress=data.game;
+  if (!progress.positionVersion) {
+    arrangeOptions(progress, Math.min(progress.index + 1, progress.order.length));
+  }
   progress.started=true;
   progress.since??=Date.now();
   progress.stats??={};
