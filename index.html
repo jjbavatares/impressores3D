@@ -113,7 +113,12 @@
 #question-label,#login-error{overflow-wrap:anywhere}
 @media(max-height:500px){#rules h2{font-size:1.1rem}#rules h2,#rules footer{padding:.3rem .7rem}#rules footer label{margin:.15rem 0}#rules button{padding:.3rem .65rem}}
 }
-</style><style>#rules #scroll-note:not([hidden]) + label{display:none}</style></head>
+</style><style>#rules #scroll-note:not([hidden]) + label{display:none}</style><style>
+  .llengua{background:#ffdf89;color:#422209;border-left:6px solid #ad321d;border-radius:.5rem;padding:.75rem 1rem;margin:.9rem 0;font-weight:650;line-height:1.4}
+  .llengua b{display:block;color:#852218;font-weight:850;font-size:1.1rem}
+  #intro .llengua{margin-bottom:0}
+  #reading .llengua{margin-top:.7rem}
+</style></head>
 <body>
   <header>
     <div class="wrap">
@@ -131,6 +136,7 @@
           <h2 id="intro-heading">Una impressora per salvar el Nadal</h2>
           <p>El Nadal passat, les màquines del taller van fer tants regals que, després de segles de servei, es van espatllar. El Pare Noel t’ha triat per formar part de l’equip d’elfs que construirà la primera impressora 3D del taller.</p>
           <p><strong>Què aprendràs?</strong> En aquest escape room descobriràs els principis de la impressió 3D, com treballen juntes les peces de la impressora i com es crea un objecte capa a capa.</p>
+          <p class="llengua"><b>Escriu sempre en català.</b> Totes les respostes i tots els textos de l’activitat han de ser en català.</p>
         </div>
         <img src="taller.png" alt="Els elfs preparen una impressora 3D per fabricar una locomotora de joguina al taller del Pare Noel.">
       </div>
@@ -144,6 +150,7 @@
     <dialog class="gate" id="rules" aria-labelledby="rules-title">
       <h2 id="rules-title">Instruccions inicials</h2>
       <div id="reading" tabindex="0" aria-label="Llegeix les instruccions fins al final">
+        <p class="llengua"><b>És obligatori escriure en català.</b> Si consultes fonts en altres llengües, explica el que has après en català i amb les teves paraules.</p>
         <h3>La teva missió</h3>
         <ul>
           <li>Treballa individualment. Tothom investigarà les <b>17 fitxes</b> en un ordre diferent. Si et cal informació d’una peça que encara no has estudiat, busca-la també.</li>
@@ -190,7 +197,7 @@
         <fieldset id="sessions"><label>Tria la partida<select id="session-list"></select></label></fieldset>
         <fieldset id="secret"><label>PIN de quatre xifres<input id="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="off"></label></fieldset>
         <fieldset id="repeat"><label>Repeteix el PIN<input id="pin2" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="off"></label></fieldset>
-        <fieldset id="question"><label>Pregunta per recuperar l’accés<input id="ask" maxlength="150" required></label></fieldset>
+        <fieldset id="question"><p class="llengua">Escriu la pregunta i la resposta de recuperació en català.</p><label>Pregunta per recuperar l’accés<input id="ask" maxlength="150" required></label></fieldset>
         <fieldset id="response"><label><span id="question-label">Resposta</span><input id="answer" type="password" maxlength="120" required autocomplete="off"></label></fieldset>
         <p id="login-error" role="alert"></p>
         <div class="actions">
@@ -254,15 +261,16 @@
 <div id="work"><p id="notice" class="notice">Si el repte menciona un element que encara no has treballat, busca’n el funcionament igualment. Més endavant en completaràs la fitxa.</p>
       <section class="panel" id="sheet-panel" aria-labelledby="sheet-heading" hidden>
         <div class="piecehead"><div class="picture" id="part-art" role="img"></div><div><h2 id="sheet-heading" tabindex="-1"></h2>
-        <p class="intro">Investiga i respon amb les teves paraules.</p></div></div>
+        </div></div>
+        <p class="llengua" id="llengua-fitxa"><b>Respon en català.</b> Investiga i explica el que has après amb les teves paraules.</p>
         <form id="sheet" autocomplete="off" novalidate>
           <div class="field">
             <label id="prompt-one" for="answer-one"></label>
-            <textarea id="answer-one" rows="2" maxlength="1600"></textarea>
+            <textarea lang="ca" aria-describedby="llengua-fitxa" id="answer-one" rows="2" maxlength="1600"></textarea>
           </div>
           <div class="field">
             <label id="prompt-two" for="answer-two"></label>
-            <textarea id="answer-two" rows="2" maxlength="1600"></textarea>
+            <textarea lang="ca" aria-describedby="llengua-fitxa" id="answer-two" rows="2" maxlength="1600"></textarea>
           </div>
           <div class="actions"><button id="validate" type="submit">Valida la fitxa</button></div>
           <p id="sheet-feedback" class="feedback" role="status" tabindex="-1"></p>
