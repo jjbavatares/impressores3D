@@ -74,7 +74,7 @@
       #report dt { font-weight: 700; }
     }
   </style>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=perfils1"></script>
 <link rel="stylesheet" href="./informe.css"><link rel="stylesheet" href="./taller.css"><style>
     header .wrap {display:flex;align-items:center;justify-content:space-between;gap:.85rem 1.5rem;flex-wrap:wrap}
     .jjb {display:block;width:clamp(148px,16vw,190px);max-width:100%;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px #ffebba80,0 3px 9px #0003}
@@ -84,7 +84,36 @@
     #report .jjb {width:148px;margin-top:.7rem}
     @media print {#report .jjb {width:36mm;box-shadow:none}}
   </style>
-</head>
+<style>
+@media screen{
+.launchbox{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1rem;background:#fff2d6;padding:1.35rem}
+#landing-status:empty{display:none}
+#landing-status{flex-basis:100%;text-align:center;color:#24413b;font-size:.95rem}#login-error{color:#972619;font-weight:bold}
+.gate{color:#183733;background:#fff8e9;max-width:94vw;width:34rem;max-height:92dvh;border:2px solid #deb572;border-radius:1rem;padding:1.25rem;box-shadow:0 12px 50px #0007}
+.gate::backdrop{background:#071d30db}
+.gate h2{color:#932d22}
+.gate h3{margin:.8rem 0 .35rem;font-family:Georgia,serif}
+.gate fieldset{margin:.65rem 0}
+.gate input:not([type=checkbox]),.gate select{display:block;width:100%;margin:.2rem 0 .5rem;font:inherit;font-weight:400;padding:.55rem;border-radius:.45rem;border:1px solid #967747;background:white;color:#11382e}
+.gate input[type=checkbox]{width:1.25rem;height:1.25rem;vertical-align:middle;accent-color:#13644f}
+.gate button:disabled{opacity:.48;box-shadow:none}
+.gate footer label{margin:.4rem 0 .6rem}
+#rules[open]{width:44rem;display:flex;flex-direction:column;overflow:hidden;padding:0}
+#rules h2,#rules footer{padding:.8rem 1.25rem;margin:0;background:#133536;color:#fff4d8}
+#rules footer small{color:#ffe59f}
+#reading{padding:.25rem 1.3rem .9rem;overflow:auto;overscroll-behavior:contain}
+#reading:focus-visible{outline-offset:-3px}
+#reading ul{padding-left:1.25rem;margin:.5rem 0}
+#reading li+li{margin-top:.5rem}
+#reading .warning{margin:1rem -1.3rem;color:#fff5da;padding:1rem 1.3rem}
+#reading .warning strong{font:bold 1.5rem/1.2 system-ui}
+#save-status[data-error=true]{background:#8c241a;color:#fff}
+#save-status{font-size:.88rem;padding:.4rem;border:none;box-shadow:none}
+#leave{background:#ffde9e;color:#36230a}
+#question-label,#login-error{overflow-wrap:anywhere}
+@media(max-height:500px){#rules h2{font-size:1.1rem}#rules h2,#rules footer{padding:.3rem .7rem}#rules footer label{margin:.15rem 0}#rules button{padding:.3rem .65rem}}
+}
+</style></head>
 <body>
   <header>
     <div class="wrap">
@@ -105,25 +134,75 @@
         </div>
         <img src="taller.png" alt="Els elfs preparen una impressora 3D per fabricar una locomotora de joguina al taller del Pare Noel.">
       </div>
-      <div class="warning">
-        <strong>Treballa sempre amb el mateix portàtil!</strong>
-        <p>El progrés es desa en aquest navegador i perfil. Si canvies de portàtil, navegador o perfil, hauràs de tornar a començar. Evita la navegació privada i no esborris les dades del lloc.</p>
-      </div>
-      <div class="guide">
-        <h3>Com funciona la missió?</h3>
-        <ol>
-          <li><b>Investiga</b><p>Treballa individualment. Tothom farà les 17 fitxes en un ordre diferent. Si et cal informació d’una peça que encara no has estudiat, busca-la també.</p></li>
-          <li><b>Explica i revisa</b><p>Respon les dues preguntes amb les teves paraules i valida la fitxa. Llegeix els comentaris i completa o corregeix el text. Si apareixen preguntes de comprovació, les pots respondre per avançar.</p></li>
-          <li><b>Supera el repte</b><p>Aplica el que has après a un problema del taller. Si t’equivoques, revisa la resposta i torna-ho a provar. Cada encert activa una part del plànol de la impressora.</p></li>
-        </ol>
-        <div class="brief"><div><h3>El teu informe</h3>
-        <p>Obre «Consulta l’informe» en qualsevol moment i escriu-hi el nom i els cognoms. Hi trobaràs les respostes, els intents i el temps de cada fitxa i repte. El rellotge s’atura mentre consultes l’informe o canvies de pestanya.</p>
-        <p>Quan acabis, tria «Imprimeix o desa en PDF» i desa l’informe en PDF. Et servirà per elaborar el producte de la segona part.</p></div>
-        <div class="launch"><p id="resume"></p><button id="start" type="button">Comença la missió</button></div></div>
+      <div class="launchbox">
+        <button id="instructions" type="button">Instruccions inicials</button>
+        <button id="start" type="button" hidden>Continua la partida</button>
+        <button id="new" type="button" class="secondary" hidden>Comença una partida nova</button>
+        <p id="landing-status" role="status"></p>
       </div>
     </section>
+    <dialog class="gate" id="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">Instruccions inicials</h2>
+      <div id="reading" tabindex="0" aria-label="Llegeix les instruccions fins al final">
+        <h3>La teva missió</h3>
+        <ul>
+          <li>Treballa individualment. Tothom investigarà les <b>17 fitxes</b> en un ordre diferent. Si et cal informació d’una peça que encara no has estudiat, busca-la també.</li>
+          <li>Explica amb les teves paraules què fa cada element i com funciona. Valida la fitxa i llegeix els comentaris. Si cal, corregeix o amplia les respostes. També et poden sortir dues preguntes de comprovació.</li>
+          <li>Aplica el que has après al repte del taller. Pots tornar-ho a provar. Cada repte superat activa una part del plànol de la impressora.</li>
+        </ul>
+        <h3>Com entraràs al taller?</h3>
+        <ul>
+          <li>Escriu el <b>nom complet i tots els cognoms</b>. Si només en tens un, escriu-ne un.</li>
+          <li>Tria un <b>PIN de quatre xifres</b> només per al joc i repeteix-lo. No el comparteixis ni facis servir el del mòbil.</li>
+          <li>Escriu una pregunta que només tu sàpigues respondre. Evita dades sensibles. Si oblides el PIN, la resposta et permetrà crear-ne un de nou.</li>
+          <li>Quan tornis, prem «Continua la partida» i introdueix el mateix nom, els cognoms i el PIN. El nom i la resposta admeten canvis de majúscules, accents i espais sobrants.</li>
+          <li>Si el nom no coincideix, revisa’l i torna-ho a provar. Després del segon intent podràs començar de zero sense esborrar cap partida. Després de tres errors de PIN o de recuperació caldrà esperar dos minuts.</li>
+        </ul>
+        <div class="warning">
+          <strong>Fes servir sempre el mateix portàtil!</strong>
+          <ul>
+            <li>Torna a aquesta mateixa web amb el mateix navegador i perfil. No utilitzis el mode privat o d’incògnit.</li>
+            <li>El joc només es desa aquí. Si canvies de dispositiu, no hi trobaràs la partida. Si neteges l’historial, <b>no esborris les dades del lloc web</b>. Si les esborres, perdràs el progrés i hauràs de tornar a començar.</li>
+          </ul>
+        </div>
+        <h3>Com pots seguir el teu progrés?</h3>
+        <ul>
+          <li>Les respostes es desen mentre escrius, quan valides i quan canvies de fitxa. Pots tancar la pestanya o el navegador i continuar més endavant. Abans de deixar el portàtil, prem <b>«Desa i surt»</b> i comprova que tornes a la portada.</li>
+          <li>Prem <b>«Consulta l’informe»</b> en qualsevol moment. Hi veuràs les respostes, les validacions, els intents de cada repte i el temps de cada fitxa.</li>
+          <li>El temps és orientatiu. El rellotge s’atura mentre consultes l’informe o canvies de pestanya. Si deixes la fitxa oberta en primer pla, continua comptant.</li>
+          <li><b>Al final és obligatori desar l’informe en PDF.</b> Prem «Imprimeix o desa en PDF» i tria «Desa com a PDF». Necessitaràs tota la informació recollida per elaborar el producte de la segona part fora del joc.</li>
+        </ul>
+      </div>
+      <footer>
+        <small id="scroll-note">Desplaça’t fins al final per poder marcar la casella.</small>
+        <label><input id="understood" type="checkbox" disabled> He llegit i he entès totes les instruccions.</label>
+        <button id="accept" disabled>Continua</button>
+      </footer>
+    </dialog>
+    <dialog id="access" class="gate" aria-labelledby="access-title">
+      <h2 id="access-title">Accés al taller</h2>
+      <form id="identity" autocomplete="off">
+        <p id="hint"></p>
+        <fieldset id="names">
+          <label>Nom complet<input id="given" maxlength="70" required></label>
+          <label>Cognom o cognoms<input id="family" maxlength="100" required></label>
+        </fieldset>
+        <fieldset id="sessions"><label>Tria la partida<select id="session-list"></select></label></fieldset>
+        <fieldset id="secret"><label>PIN de quatre xifres<input id="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="off"></label></fieldset>
+        <fieldset id="repeat"><label>Repeteix el PIN<input id="pin2" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="off"></label></fieldset>
+        <fieldset id="question"><label>Pregunta per recuperar l’accés<input id="ask" maxlength="150" required></label></fieldset>
+        <fieldset id="response"><label><span id="question-label">Resposta</span><input id="answer" type="password" maxlength="120" required autocomplete="off"></label></fieldset>
+        <p id="login-error" role="alert"></p>
+        <div class="actions">
+          <button type="submit" id="enter">Continua</button>
+          <button type="button" id="forgot" class="secondary">He oblidat el PIN</button>
+          <button type="button" id="another" class="secondary">Comença de zero</button>
+          <button type="button" id="cancel" class="secondary">Torna a la portada</button>
+        </div>
+      </form>
+    </dialog>
     <div id="game" hidden>
-      <div class="progress"><button id="open-report">Consulta l’informe</button>
+      <div class="progress"><button id="leave">Desa i surt</button><small id="save-status"></small><button id="open-report">Consulta l’informe</button>
         <strong id="progress-label"></strong>
         <progress id="progress" max="17" value="0" aria-labelledby="progress-label"></progress>
       </div>
@@ -176,7 +255,7 @@
       <section class="panel" id="sheet-panel" aria-labelledby="sheet-heading" hidden>
         <div class="piecehead"><div class="picture" id="part-art" role="img"></div><div><h2 id="sheet-heading" tabindex="-1"></h2>
         <p class="intro">Investiga i respon amb les teves paraules.</p></div></div>
-        <form id="sheet" novalidate>
+        <form id="sheet" autocomplete="off" novalidate>
           <div class="field">
             <label id="prompt-one" for="answer-one"></label>
             <textarea id="answer-one" rows="2" maxlength="1600"></textarea>
@@ -210,18 +289,18 @@
       <section class="panel" id="result-panel" aria-labelledby="result-heading" hidden>
         <div class="picture train" role="img" aria-label="Primera impressió, una locomotora vermella"></div><h2 id="result-heading" tabindex="-1">Primera impressió de prova completada</h2>
         <p class="copy">Enhorabona! Has activat les 17 funcions del taller i la impressora ja pot començar a fabricar prototips de regal.</p>
-        <p class="copy">Desa l’informe amb les teves respostes. Et servirà per elaborar el producte de la segona part.</p>
+        <p class="copy">És obligatori desar l’informe en PDF amb les teves respostes. Et servirà per elaborar el producte de la segona part.</p>
         <div class="actions">
           <button type="button" id="print">Imprimeix o desa en PDF</button>
-          <button class="secondary" type="button" id="restart">Comença de nou</button>
+          <button class="secondary" type="button" id="restart">Desa i surt</button>
         </div>
       </section>
-      <small id="save-status" role="status">El progrés es desa en aquest navegador.</small></div>
+      </div>
     </div>
   </main>
   <dialog id="viewer" aria-label="Informe del taller">
 <div class="toolbar"><button id="back">Torna al taller</button><button id="pdf" hidden>Desa en PDF</button></div>
-<label>Nom i cognoms <input id="student" maxlength="90" autocomplete="off"></label>
+
 </dialog><article id="report" aria-label="Informe de l’escape room">
     <div class="cover"><img src="taller.png" alt="Taller dels elfs del Pare Noel"><div>EL TALLER DEL PARE NOEL · 3r ESO<h1>Quadern d’impressió 3D</h1><b id="byline"></b><a class="jjb" href="https://jjbavatares.com/" target="_blank" rel="noopener noreferrer" aria-label="JJB Avatares con IA (s’obre en una pestanya nova)"><img src="./logo-jjb.png" alt="JJB Avatares con IA" width="480" height="86"></a></div></div>
 <div id="stats"></div><div id="report-entries"></div>

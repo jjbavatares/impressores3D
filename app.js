@@ -50,17 +50,238 @@ function load() {
   return freshProgress();
 }
 
-let progress = load();
-let inWorkshop = false;
-
-function save() {
-  try {
-    localStorage.setItem(STORAGE, JSON.stringify(progress));
-    el("save-status").textContent = "Progrés desat en aquest navegador.";
-  } catch {
-    el("save-status").textContent = "Aquest navegador no permet desar el progrés. Mantén la pàgina oberta.";
+const PREFIX=STORAGE+":perfil:";
+let progress=freshProgress(), inWorkshop=false, profile=null;
+const rules=el("rules"), access=el("access"), identity=el("identity");
+let mode="", misses=0, selected=null, matchesFound=[], name="", creating=false, busy=false;
+const tidy=s=>s.trim().replace(/\s+/gu," ");
+const canonical=s=>normalize(tidy(s)).replace(/\s*([-’'·])\s*/gu,"$1");
+function readProfiles(){
+  const list=[];
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(!key?.startsWith(PREFIX)) continue;
+    try{
+      const data=JSON.parse(localStorage.getItem(key));
+      if(data.key===key && data.game?.student && data.pin) list.push(data);
+    }catch{}
+  }
+  if(!list.some(p=>p.legacy)){
+    const game=load();
+    if(game.started || Object.keys(game.entries).length) list.push({game,legacy:true});
+  }
+  return list;
+}
+function home(){
+  let existing=false;
+  try{existing=readProfiles().length>0}
+  catch{el("landing-status").textContent="Activa l’emmagatzematge d’aquest navegador per poder desar la partida."}
+  el("start").hidden=!existing;
+  el("new").hidden=!existing;
+  el("instructions").className=existing?"secondary":"";
+  if(!existing && !el("landing-status").textContent)el("landing-status").textContent="No hi ha cap partida desada en aquest navegador. Llegeix les instruccions per començar.";
+  if(existing)el("landing-status").textContent="";
+}
+function save(){
+  if(!inWorkshop || !profile) return false;
+  const status=el("save-status");
+  try{
+    const previous=localStorage.getItem(profile.key);
+    if((previous===null && profile.rev) || (previous!==null && JSON.parse(previous).rev!==profile.rev)){
+      status.textContent="Aquesta partida ha canviat en una altra pestanya o s’han esborrat les dades. No s’ha desat. Copia el text abans de recarregar.";
+      status.dataset.error="true";
+      return false;
+    }
+    const next={...profile,game:progress,rev:crypto.randomUUID(),updated:Date.now()};
+    localStorage.setItem(next.key,JSON.stringify(next));
+    profile=next;
+    status.dataset.error="false";
+    status.textContent="Desat automàticament a les "+new Date(next.updated).toLocaleTimeString("ca-ES");
+    return true;
+  }catch{
+    status.dataset.error="true";
+    status.textContent="No s’ha pogut desar. No tanquis la pestanya. Comprova l’espai i els permisos del navegador.";
+    return false;
   }
 }
+function begin(data){
+  profile=data;
+  progress=data.game;
+  progress.started=true;
+  progress.since??=Date.now();
+  progress.stats??={};
+  inWorkshop=true;
+  if(!save()){
+    inWorkshop=false;profile=null;
+    throw Error("save");
+  }
+  identity.reset();access.close();
+  last=performance.now();active=document.hasFocus()&&!document.hidden;
+  render();
+  el(currentCard()?"sheet-heading":"result-heading").focus();
+  window.scrollTo(0,0);
+}
+function exitWorkshop(){
+  clock();
+  if(!save()) return;
+  if(viewer.open)viewer.close();
+  profile=selected=null;matchesFound=[];name="";
+  inWorkshop=false;progress=freshProgress();
+  for(const node of textFields)node.value="";
+  for(const id of ["byline","stats","report-entries","challenge-feedback","check-feedback","sheet-feedback","challenge-question","check-questions"])el(id).replaceChildren();
+  render();el("start").focus();window.scrollTo(0,0);
+}
+function showRules(){
+  el("understood").checked=false;
+  el("understood").disabled=el("accept").disabled=true;
+  el("scroll-note").hidden=false;
+  rules.showModal();el("reading").scrollTop=0;
+  checkScroll();
+}
+function checkScroll(){
+  const box=el("reading");
+  if(rules.open && box.clientHeight>0 && box.scrollHeight-box.scrollTop<=box.clientHeight+2){
+    el("understood").disabled=false;
+    el("scroll-note").hidden=true;
+  }
+}
+rules.oncancel=e=>e.preventDefault();
+el("reading").onscroll=checkScroll;
+window.addEventListener("resize",checkScroll);
+el("understood").onchange=()=>{el("accept").disabled=!el("understood").checked || el("understood").disabled};
+el("accept").onclick=()=>{
+  if(el("understood").disabled || !el("understood").checked)return;
+  rules.close();identify(true);
+};
+el("instructions").onclick=el("new").onclick=showRules;
+el("start").onclick=()=>identify(false);
+function identify(newGame){
+  creating=newGame;misses=0;selected=null;matchesFound=[];name="";
+  identity.reset();access.showModal();step("name");
+}
+const messagesAccess={
+ name:["Identifica’t","Continua","Escriu el nom complet i tots els cognoms. Si només en tens un, n’hi ha prou."],
+ choose:["Tria la partida","Continua","Hi ha més d’una partida amb aquest nom. Tria la que vols continuar."],
+ login:["Continua la partida","Entra al taller","Introdueix el teu PIN de quatre xifres."],
+ setup:["Protegeix la partida","Comença la missió","Tria un PIN només per al joc i una pregunta personal que puguis recordar."],
+ recover:["Recupera l’accés","Comprova la resposta","Respon la pregunta per poder canviar el PIN."],
+ reset:["Crea un PIN nou","Desa el PIN i entra","Escriu el PIN nou dues vegades."]
+};
+function step(next){
+  mode=next;
+  const [title,action,hint]=messagesAccess[next];
+  el("access-title").textContent=title;
+  el("enter").textContent=action;
+  el("hint").textContent=hint;
+  el("login-error").textContent="";
+  el("forgot").hidden=next!=="login";
+  el("another").hidden=!["login","recover"].includes(next);
+  el("question-label").textContent=next==="recover"?selected.question:"Resposta";
+  for(const id of ["pin","pin2","ask","answer"])el(id).value="";
+  const groups={names:["name"],sessions:["choose"],secret:["login","setup","reset"],repeat:["setup","reset"],question:["setup"],response:["setup","recover"]};
+  for(const [id,modes] of Object.entries(groups))el(id).hidden=el(id).disabled=!modes.includes(next);
+  access.scrollTop=0;
+  identity.querySelector("fieldset:not([hidden]) input,fieldset:not([hidden]) select")?.focus();
+}
+function choose(data){
+  selected=data;
+  if(!data.key){
+    if(!creating){
+      if(!window.confirm("Has trobat una partida antiga sense PIN. Llegeix les instruccions i torna a escriure el nom per protegir-la."))return;
+      access.close();showRules();return;
+    }
+    step("setup");
+    el("hint").textContent="Hi ha una partida antiga sense PIN. Es conservarà el progrés. Crea el teu PIN i una pregunta de recuperació.";
+  }else step("login");
+}
+function findName(){
+  const fields=["given","family"].map(id=>tidy(el(id).value));
+  if(fields.some(s=>!/^\p{L}[\p{L}\p{M} .·’'\-]*$/u.test(s) || /[.·’'\-]$/u.test(s))){
+    return warn("Escriu el nom i els cognoms sencers, sense inicials, xifres ni símbols.");
+  }
+  name=fields.join(" ");
+  const all=readProfiles();
+  matchesFound=all.filter(p=>p.game.student && canonical(p.game.student)===canonical(name));
+  if(!matchesFound.length && creating){
+    const legacy=all.find(p=>!p.key && !p.game.student);
+    if(legacy && window.confirm("S’ha trobat una partida antiga sense nom. És teva? Accepta per recuperar-la o cancel·la per començar de zero."))return choose(legacy);
+    selected=null;step("setup");return;
+  }
+  if(!matchesFound.length){
+    misses++;
+    el("another").hidden=misses<2;
+    warn(misses<2?"No hi ha cap partida amb aquestes dades en aquest navegador. Revisa el nom i els cognoms i torna-ho a provar.":"No hi ha cap partida amb aquestes dades. Vols començar de zero? Pots tornar-ho a provar. No s’esborrarà cap partida.");
+    return;
+  }
+  if(creating && matchesFound.some(p=>p.key) && window.confirm("Ja hi ha una partida amb aquest nom. Vols crear-ne una altra de zero? Accepta per crear-ne una de nova o cancel·la per continuar l’anterior.")){
+    selected=null;step("setup");return;
+  }
+  if(matchesFound.length===1)return choose(matchesFound[0]);
+  const list=el("session-list");list.replaceChildren();
+  matchesFound.sort((a,b)=>(b.updated||0)-(a.updated||0)).forEach((p,i)=>{
+    const option=document.createElement("option");option.value=String(i);
+    option.textContent=p.key?"Partida "+(i+1)+" · "+new Date(p.updated).toLocaleString("ca-ES"):"Partida anterior sense PIN";
+    list.append(option);
+  });step("choose");
+}
+function warn(msg){el("login-error").textContent=msg}
+function lockKey(){return "taller-lock:"+selected.key}
+function attempts(){return JSON.parse(localStorage.getItem(lockKey())||"{}")}
+function locked(){
+  const remaining=Math.ceil(((attempts().until||0)-Date.now())/1000);
+  if(remaining>0){warn("Massa intents. Espera "+remaining+" segons abans de tornar-ho a provar.");return true}
+  return false;
+}
+function failed(){
+  const count=(attempts().count||0)+1;
+  localStorage.setItem(lockKey(),JSON.stringify(count>=3?{until:Date.now()+120000}:{count}));
+  if(!locked())warn((mode==="login"?"PIN incorrecte. ":"Resposta incorrecta. ")+"Intents disponibles: "+(3-count)+".");
+}
+async function digest(value,salt){
+  const enc=new TextEncoder();
+  const key=await crypto.subtle.importKey("raw",enc.encode(value),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),hash:"SHA-256",iterations:210000},key,256);
+  return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function submitIdentity(){
+  if(mode==="name")return findName();
+  if(mode==="choose")return choose(matchesFound[Number(el("session-list").value)]);
+  const pin=el("pin").value, answer=canonical(el("answer").value), question=tidy(el("ask").value);
+  if(mode==="login" || mode==="recover"){
+    if(locked())return;
+    const recovery=mode==="recover";
+    const test=await digest(recovery?answer:pin,recovery?selected.answerSalt:selected.pinSalt);
+    el(recovery?"answer":"pin").value="";
+    if(test!==(recovery?selected.answer:selected.pin))return failed();
+    localStorage.removeItem(lockKey());
+    if(recovery)return step("reset");
+    return begin(selected);
+  }
+  if(!/^\d{4}$/.test(pin) || pin!==el("pin2").value)return warn("Els PIN han de tenir quatre xifres i coincidir.");
+  if(mode==="setup" && (!question || !answer || question.includes(pin) || answer===pin))return warn("Escriu una pregunta i una resposta diferents del PIN. No hi incloguis el PIN.");
+  const pinSalt=crypto.randomUUID(), pinHash=await digest(pin,pinSalt);
+  if(mode==="reset")return begin({...selected,pinSalt,pin:pinHash});
+  const answerSalt=crypto.randomUUID(),game=selected?.game||freshProgress();
+  game.student=name;
+  if(game.started&&!game.stats)game.partial=true;
+  begin({key:PREFIX+crypto.randomUUID(),legacy:!!selected,game,pinSalt,pin:pinHash,question,answerSalt,answer:await digest(answer,answerSalt)});
+}
+identity.onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  busy=true;
+  const buttons=identity.querySelectorAll("button");buttons.forEach(b=>b.disabled=true);
+  try{await submitIdentity()}
+  catch{warn("No s’ha pogut obrir o desar la partida. Revisa els permisos del navegador i torna a entrar.")}
+  finally{busy=false;buttons.forEach(b=>b.disabled=false)}
+};
+access.oncancel=e=>{if(busy)e.preventDefault()};
+access.onclose=()=>{identity.reset();selected=null;matchesFound=[];name=""};
+el("cancel").onclick=()=>access.close();
+el("forgot").onclick=()=>step("recover");
+el("another").onclick=()=>{
+  if(!window.confirm("Vols començar una partida nova? La partida anterior es conservarà."))return;
+  access.close();showRules();
+};
 
 function normalize(text) {
   return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[’‘]/g, "'");
@@ -201,13 +422,7 @@ function render() {
   document.body.dataset.play=String(inWorkshop);
   el("intro").hidden = inWorkshop;
   el("game").hidden = !inWorkshop;
-  if (!inWorkshop) {
-    const finished=progress.index===cards.length;
-    const count=progress.order.filter(id=>progress.entries[id]?.solved).length;
-    el("resume").textContent=progress.started ? (finished?"Missió completada":count+" de "+cards.length+" reptes superats") : "";
-    el("start").textContent=finished?"Ves al resultat":progress.started?"Continua la missió":"Comença la missió";
-    return;
-  }
+  if (!inWorkshop) {home();return;}
   const card = currentCard();
   const completed = progress.order.filter(id => progress.entries[id]?.solved).length;
   machine(card,completed); el("progress").value = completed;
@@ -223,6 +438,7 @@ function render() {
   }
 
   const entry = entryFor(card.id);
+  stats(card.id);
   const canPlay = approved.has(entry.review);
   el("sheet-heading").textContent = `Fitxa ${progress.index + 1} de ${cards.length} · ${card.title}`;
   for (let i = 0; i < textFields.length; i++) {
@@ -295,11 +511,11 @@ function renderReport(){
   function row(values,tag="td"){
     const tr=add(table,"tr","");values.forEach(v=>add(tr,tag,v));
   }
-  row(["Element","Fitxa","Repte","Total","Intents del repte"],"th");
+  row(["Element","Fitxa","Repte","Total","Validacions","Intents del repte"],"th");
   ids.forEach((id,i)=>{
     const card=cardById.get(id), e=entryFor(id), s=progress.stats?.[id];
     const title=(i+1)+". "+card.title+(e.solved?"":" · En curs");
-    row([title,...(s?[duration(s.sheet),duration(s.puzzle),duration(s.sheet+s.puzzle),s.tries]:["—","—","—","—"])]);
+    row([title,...(s?[duration(s.sheet),duration(s.puzzle),duration(s.sheet+s.puzzle),s.reviews,s.tries]:["—","—","—","—","—"])]);
     const section=add(container,"section","");
     illustrate(add(section,"div",""),card);add(section,"h2",title);
     const list=add(section,"dl","");
@@ -314,22 +530,12 @@ function renderReport(){
 }
 el("open-report").onclick=()=>{
   clock();save();renderReport();
-  el("student").value=progress.student||"";
   el("pdf").hidden=!!currentCard();
   viewer.append(report);viewer.showModal();viewer.scrollTop=0;
 };
-el("student").oninput=()=>{progress.student=el("student").value.trim();save();renderReport()};
 el("back").onclick=()=>viewer.close();
 viewer.onclose=()=>{last=performance.now();document.body.append(report)};
 el("pdf").onclick=()=>{if(currentCard())return;viewer.close();document.body.append(report);el("print").click()};
-
-el("start").addEventListener("click", () => {
-  if(!progress.started) progress.since = Date.now();
-  progress.started = true; inWorkshop = true; last=performance.now();
-  save();
-  render();
-  el(currentCard()?"sheet-heading":"result-heading").focus(); window.scrollTo(0,0);
-});
 
 sheet.addEventListener("input", () => {
   const card = currentCard();
@@ -399,7 +605,7 @@ challenge.addEventListener("submit", event => {
 
 el("next").addEventListener("click", () => {
   if (!entryFor(currentCard().id).solved) return;
-  progress.index++;
+  progress.index++; if(currentCard()) stats(currentCard().id);
   save();
   render();
   el(currentCard() ? "sheet-heading" : "result-heading").focus(); window.scrollTo(0,0);
@@ -411,13 +617,9 @@ el("print").addEventListener("click", () => {
 });
 window.addEventListener("afterprint", () => { delete document.body.dataset.report; });
 
-el("restart").addEventListener("click", () => {
-  if (!window.confirm("Vols esborrar aquesta partida i començar-ne una de nova?")) return;
-  inWorkshop=false; progress = freshProgress();
-  save();
-  render();
-  el("start").focus();
+el("restart").onclick=el("leave").onclick=exitWorkshop;
+window.addEventListener("pageshow",event=>{
+  if(event.persisted && inWorkshop)location.reload();
 });
-
 render();
 el("startup-message").hidden = true;
